@@ -16,7 +16,7 @@ Blazor Toolkit is a comprehensive set of tools designed to enhance the developme
 - **Offline-First Tools:** Build offline-capable Blazor WebAssembly apps with an IndexedDB object store, connectivity tracking, a read-through cache, and a write-through outbox (sync queue). Reads serve local data immediately and refresh in the background; writes are persisted locally and replayed against the server when connectivity returns. See [docs/offline-tools.md](docs/offline-tools.md).
 
 ## Documentation
-- [docs/USAGE.md](docs/USAGE.md): full usage guide (service registration and execution, HTTP API context, state, validation, UI components, offline tools, API reference)
+- [docs/USAGE.md](docs/USAGE.md): full usage guide (service registration and execution, HTTP API context, state, validation, UI components, offline tools, API reference), also published at [devinstance.net/engineering/blazortoolkit](https://devinstance.net/engineering/blazortoolkit)
 - [docs/components.md](docs/components.md): `HDataGrid`, `GridSettings`, `HSearchBar`
 - [docs/offline-tools.md](docs/offline-tools.md): offline-first stack in depth
 
@@ -53,7 +53,7 @@ To use `HDataGrid` / `HSearchBar`, the host page also needs Bootstrap 5.3 CSS **
 @using DevInstance.BlazorToolkit.Components.Search
 ```
 
-> **Upgrading from 10.5.x or earlier:** as of 10.6.0 the UI components moved out of `DevInstance.BlazorToolkit` into `DevInstance.BlazorToolkit.Components` (same namespace, `DevInstance.BlazorToolkit.Components`). Add the new package if you use any of them. `ServiceExecutionHostComponent` stays in the core package. See [docs/USAGE.md](docs/USAGE.md#ui-components).
+> **Upgrading from 10.5.x or earlier:** as of 10.6.0 the UI components moved out of `DevInstance.BlazorToolkit` into `DevInstance.BlazorToolkit.Components` (same namespace, `DevInstance.BlazorToolkit.Components`). Add the new package if you use any of them. `ServiceExecutionHostComponent` stays in the core package. See [docs/USAGE.md](docs/USAGE.md#ui-components) (or [online](https://devinstance.net/engineering/blazortoolkit#ui-components)).
 
 ## Examples
 
