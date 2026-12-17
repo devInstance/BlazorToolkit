@@ -15,10 +15,15 @@ Blazor Toolkit is a comprehensive set of tools designed to enhance the developme
 
 - **Offline-First Tools:** Build offline-capable Blazor WebAssembly apps with an IndexedDB object store, connectivity tracking, a read-through cache, and a write-through outbox (sync queue). Reads serve local data immediately and refresh in the background; writes are persisted locally and replayed against the server when connectivity returns. See [docs/offline-tools.md](docs/offline-tools.md).
 
+## Documentation
+- [docs/USAGE.md](docs/USAGE.md): full usage guide (service registration and execution, HTTP API context, state, validation, UI components, offline tools, API reference)
+- [docs/components.md](docs/components.md): `HDataGrid`, `GridSettings`, `HSearchBar`
+- [docs/offline-tools.md](docs/offline-tools.md): offline-first stack in depth
+
 ## Installation
 Blazor Toolkit package is available on NuGet (https://www.nuget.org/packages/DevInstance.BlazorToolkit/) and can be installed using the following command:
 
-**Power shell:**
+**.NET CLI:**
 
 ```bash
 dotnet add package DevInstance.BlazorToolkit
@@ -56,13 +61,19 @@ Create a new Blazor WebAssembly project. Add new service class `EmployeeService.
 
 `EmployeeService.cs:`
 ```csharp
+using DevInstance.BlazorToolkit.Http;
+using DevInstance.BlazorToolkit.Http.Extensions;
+using DevInstance.BlazorToolkit.Services;
+using DevInstance.BlazorToolkit.Services.Wasm; // ServiceUtils for WASM (use Services.Server on the server)
+using DevInstance.BlazorToolkit.Tools;
+
 // Services are registered with Scoped lifetime by default
 [BlazorService]
-public class EmplyeeService
+public class EmployeeService
 {
     IApiContext<EmployeeItem> Api { get; set; }
 
-    public EmplyeeService(IApiContext<EmployeeItem> api)
+    public EmployeeService(IApiContext<EmployeeItem> api)
     {
         Api = api;
     }
@@ -151,11 +162,11 @@ Welcome to your new app.
     [CascadingParameter]
     public IServiceExecutionHost? Host { get; set; }
 
-    private EmployeeItemList employees = null;
+    private EmployeeItemList? employees;
 
     protected override async Task OnInitializedAsync()
     {
-        await Host.ServiceReadAsync(() => Service.GetItemsAsync(null, null, null), (e) => employees = e);
+        await Host.ServiceReadAsync(() => Service.GetItemsAsync(null, null), (e) => employees = e);
     }
 }
 ```

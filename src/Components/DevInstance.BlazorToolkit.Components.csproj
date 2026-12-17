@@ -12,9 +12,9 @@
 		<Company>DevInstance LLC</Company>
 		<Authors>Yuriy Frankiv</Authors>
 		<Description>UI components for DevInstance.BlazorToolkit: HDataGrid (sorting, paging, column grouping, resizing, selection, search highlights) with GridSettings, HSearchBar, error banner, page progress, data pagers, sortable header, loading progress and a page layout that hosts service execution state. Works in Blazor Server and WebAssembly.</Description>
-		<Version>10.7.0</Version>
-		<AssemblyVersion>10.7.0.0</AssemblyVersion>
-		<FileVersion>10.7.0.0</FileVersion>
+		<Version>10.7.1</Version>
+		<AssemblyVersion>10.7.1.0</AssemblyVersion>
+		<FileVersion>10.7.1.0</FileVersion>
 		<StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
 		<PackageLicenseFile>LICENSE</PackageLicenseFile>
 		<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
@@ -26,7 +26,11 @@
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<RepositoryUrl>https://github.com/devInstance/BlazorToolkit/</RepositoryUrl>
 		<PackageTags>tools, blazor, components, datagrid</PackageTags>
-		<PackageReleaseNotes>10.7.0
+		<PackageReleaseNotes>10.7.1
+- Security: ASP.NET Core / Microsoft.Extensions dependencies raised from 10.0.14 to 10.0.16, which pulls in a fixed Microsoft.Extensions.Validation (10.0.14 has high severity advisory GHSA-rqwp-67g9-2w53).
+- No API changes.
+
+10.7.0
 - New: HDataGrid (DevInstance.BlazorToolkit.Components.DataGrid) binding to IModelList&lt;TItem&gt;, with HColumnTemplate, HSortableHeader, GridSettings and ColumnDescriptor. Sort, page, group by column, resize columns, select rows, render server search highlights (IModelListHighlights).
 - New: HSearchBar and SearchHighlight (DevInstance.BlazorToolkit.Components.Search).
 - Needs Bootstrap 5.3 CSS and JS bundle plus bootstrap-icons, and the stylesheet _content/DevInstance.BlazorToolkit.Components/css/blazortoolkit-components.css. The grid's script is an ES module it imports itself: no script tag.

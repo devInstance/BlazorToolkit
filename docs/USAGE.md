@@ -1,6 +1,6 @@
 # BlazorToolkit Usage Guide
 
-A comprehensive guide to using the BlazorToolkit library for service execution, state management, and HTTP communication in Blazor applications.
+A comprehensive guide to using the BlazorToolkit library (version 10.7.x) for service execution, state management, HTTP communication, UI components and offline support in Blazor applications.
 
 ## Table of Contents
 
@@ -290,6 +290,19 @@ await this.BeginServiceCall(ServiceExecutionType.Reading)
 ```
 
 This sequential behavior makes it safe to chain dependent operations without worrying about race conditions or synchronization.
+
+#### Running every call regardless of failures
+
+`ExecuteAsync` returns `Task<bool>`: `true` if every executed call succeeded. Pass `ignoreFailures: true` to run all chained calls even when an earlier one fails (each failure is still routed to its `error` callback / the error banner); the result is then `false` if any call failed.
+
+```csharp
+var allLoaded = await this.BeginServiceCall(ServiceExecutionType.Reading)
+    .DispatchCall(handler: () => StatsService.GetAsync(), success: r => stats = r)
+    .DispatchCall(handler: () => NewsService.GetAsync(), success: r => news = r)
+    .ExecuteAsync(ignoreFailures: true);
+```
+
+Use this only for independent calls: a later call can no longer rely on results from an earlier one.
 
 ---
 
@@ -1261,6 +1274,8 @@ else if (todos?.Items != null)
 | `ApiUrlBuilder` | `Http` | Fluent URL construction |
 | `ServiceExecutionHostComponent` | `Components` | Base component implementing `IServiceExecutionHost` (core package) |
 | `ErrorMessageBanner`, `PageProgress`, `LoadingProgress`, `DataPager`, `ModelDataPager<T>`, `SortableHeader<T>`, `BlazorToolkitPageLayout` | `Components` | UI components (`DevInstance.BlazorToolkit.Components` package) |
+| `HDataGrid<T>`, `HColumnTemplate<T>`, `GridSettings<T>`, `ColumnDescriptor<T>`, `HSortableHeader` | `Components.DataGrid` | Data grid (Components package, 10.7.0+; see [components.md](components.md)) |
+| `HSearchBar`, `SearchHighlight`, `HighlightsFor()` | `Components.Search` | Search bar and highlight rendering (Components package, 10.7.0+) |
 | `IObjectStore` | `Offline.Storage` | Generic IndexedDB key/value store |
 | `IConnectivityService` | `Offline.Connectivity` | Tracks browser online/offline state |
 | `ICacheableSource<T>` | `Offline.Sync` | Read-through local cache backed by the API |
