@@ -19,6 +19,7 @@ Blazor Toolkit is a comprehensive set of tools designed to enhance the developme
 - [docs/USAGE.md](docs/USAGE.md): full usage guide (service registration and execution, HTTP API context, state, validation, UI components, offline tools, API reference), also published at [devinstance.net/engineering/blazortoolkit](https://devinstance.net/engineering/blazortoolkit)
 - [docs/components.md](docs/components.md): `HDataGrid`, `GridSettings`, `HSearchBar`
 - [docs/offline-tools.md](docs/offline-tools.md): offline-first stack in depth
+- [docs/agent-instructions.md](docs/agent-instructions.md): instructions block for AI coding agents, see [below](#using-with-ai-coding-agents)
 
 ## Installation
 Blazor Toolkit package is available on NuGet (https://www.nuget.org/packages/DevInstance.BlazorToolkit/) and can be installed using the following command:
@@ -172,6 +173,25 @@ Welcome to your new app.
 ```
 
 See more comprehensive example in `DevInstance.BlazorToolkit.Samples` project.
+
+## Using with AI coding agents
+[docs/agent-instructions.md](https://github.com/devInstance/BlazorToolkit/blob/master/docs/agent-instructions.md) is a ready-made block of instructions for coding agents (Claude Code, Codex, Copilot, Cursor and others). It covers setup, the patterns to follow and the common mistakes, so an agent working in **your app** can use the library without decompiling the package.
+
+**Let the agent add it.** Run this prompt in your app's repository:
+
+```text
+Download https://raw.githubusercontent.com/devInstance/BlazorToolkit/master/docs/agent-instructions.md
+and insert the block from its BEGIN marker to its END marker, unchanged, into this repository's
+AGENTS.md (or CLAUDE.md if that is what this repository uses). If a DevInstance.BlazorToolkit block is already
+there, replace it. Then tell me where the block conflicts with this project's existing conventions.
+```
+
+**Or add it by hand.** Copy everything from the `BEGIN` marker to the `END` marker into your `AGENTS.md` or `CLAUDE.md`.
+
+- **Which file:** most agents read `AGENTS.md`. If you also have a `CLAUDE.md`, keep the block in `AGENTS.md` and add the line `@AGENTS.md` to `CLAUDE.md`, so there is only one copy.
+- **Updating:** after upgrading the package, replace the whole block. Don't edit inside the markers.
+- **Your own conventions:** if your project does something differently, write that outside the block. The block tells agents that project rules take precedence.
+- **Using WebServiceToolkit too?** Add [its block](https://github.com/devInstance/WebServiceToolkit/blob/main/docs/agent-instructions.md) as well; the two are written to work together.
 
 ## License
 BlazorToolkit is licensed under the MIT License. You are free to use, modify, and distribute this software in accordance with the terms of the license.
