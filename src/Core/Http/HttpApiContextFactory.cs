@@ -81,7 +81,7 @@ public class HttpApiContextFactory : IHttpApiContextFactory
     /// <returns>An instance of <see cref="IApiContext{T}"/>.</returns>
     public IApiContext<K, T> CreateDefault<K, T>(string url)
     {
-        return new HttpApiContext<K, T>(ApiUrlBuilder.Create(baseUrl).Path(url).ToString(), httpFactory.CreateClient(clientName));
+        return new HttpApiContext<K, T>(BuildDefaultUrl(url), httpFactory.CreateClient(clientName));
     }
 
     /// <summary>
@@ -92,6 +92,9 @@ public class HttpApiContextFactory : IHttpApiContextFactory
     /// <returns>An instance of <see cref="IApiContext{T}"/>.</returns>
     public IApiContext<T> CreateDefault<T>(string url)
     {
-        return new HttpApiContext<T>(ApiUrlBuilder.Create(baseUrl).Path(url).ToString(), httpFactory.CreateClient(clientName));
+        return new HttpApiContext<T>(BuildDefaultUrl(url), httpFactory.CreateClient(clientName));
     }
+
+    // url may have several segments or a query string, so it must not be encoded as one path segment.
+    private string BuildDefaultUrl(string url) => $"{baseUrl}/{url}";
 }

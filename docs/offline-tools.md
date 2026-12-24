@@ -24,6 +24,10 @@ as before 10.5.1 — fails the refresh and leaves the local cache untouched.
 
 ## Wiring (Program.cs, WASM)
 
+Register `IHttpApiContextFactory` (the interface, with a base URL) and LogScope logging first, see
+[USAGE.md](USAGE.md#installation--setup). Without the interface registration, refresh and sync never reach the
+server and nothing throws.
+
 ```csharp
 builder.Services.AddBlazorOffline(opts =>
 {

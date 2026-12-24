@@ -12,9 +12,9 @@
 		<Company>DevInstance LLC</Company>
 		<Authors>Yuriy Frankiv</Authors>
 		<Description>BlazorToolkit is a comprehensive set of tools designed to enhance the development of Blazor applications. It provides a suite of utilities and services that streamline common tasks, allowing developers to focus on building rich, interactive web applications.</Description>
-		<Version>10.7.1</Version>
-		<AssemblyVersion>10.7.1.0</AssemblyVersion>
-		<FileVersion>10.7.1.0</FileVersion>
+		<Version>10.8.0</Version>
+		<AssemblyVersion>10.8.0.0</AssemblyVersion>
+		<FileVersion>10.8.0.0</FileVersion>
 		<StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
 		<BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
 		<PackageLicenseFile>LICENSE</PackageLicenseFile>
@@ -27,7 +27,13 @@
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<RepositoryUrl>https://github.com/devInstance/BlazorToolkit/</RepositoryUrl>
 		<PackageTags>tools, blazor</PackageTags>
-		<PackageReleaseNotes>10.7.1
+		<PackageReleaseNotes>10.8.0
+- BREAKING: ApiUrlBuilder and IApiContext now URL-encode path segments (Path, and the ids passed to Get/Put/Delete), parameter names and parameter values (Parameter, Query, Search, Sort). Remove Uri.EscapeDataString from values you pass to them, or they are encoded twice. URLs passed to Create, CreateDefault and Url are still used as they are.
+- BREAKING: Path("a/b") is one segment ("a%2Fb"); use Path("a").Path("b").
+- Fixed: a successful response without a body (204 No Content) returns default instead of failing with a JSON error.
+See https://github.com/devInstance/BlazorToolkit/blob/master/docs/upgrading-to-10.8.md
+
+10.7.1
 - Security: ASP.NET Core / Microsoft.Extensions dependencies raised from 10.0.14 to 10.0.16, which pulls in a fixed Microsoft.Extensions.Validation (10.0.14 has high severity advisory GHSA-rqwp-67g9-2w53).
 - No API changes.
 

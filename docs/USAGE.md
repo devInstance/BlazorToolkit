@@ -1,6 +1,6 @@
 # BlazorToolkit Usage Guide
 
-A comprehensive guide to using the BlazorToolkit library (version 10.7.x) for service execution, state management, HTTP communication, UI components and offline support in Blazor applications.
+A comprehensive guide to using the BlazorToolkit library (version 10.8.x) for service execution, state management, HTTP communication, UI components and offline support in Blazor applications.
 
 ## Table of Contents
 
@@ -36,6 +36,7 @@ BlazorToolkit uses attribute-based service discovery. Mark your services with `[
 ```csharp
 // Program.cs (Server)
 builder.Services.AddHttpClient("BlazorToolkitClient");
+builder.Services.AddConsoleScopeLogging(DevInstance.LogScope.LogLevel.INFO, new DefaultFormattersOptions());
 builder.Services.AddBlazorServices();
 ```
 
@@ -44,14 +45,23 @@ builder.Services.AddBlazorServices();
 builder.Services.AddHttpClient("MyAppClient",
     client => client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress));
 
-builder.Services.AddScoped<HttpApiContextFactory>(sp =>
+builder.Services.AddScoped<IHttpApiContextFactory>(sp =>
 {
     var factory = sp.GetRequiredService<IHttpClientFactory>();
     return new HttpApiContextFactory(factory, "MyAppClient", "api");
 });
 
+// One registration per model: IApiContext<T> is not registered automatically
+builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpApiContextFactory>().CreateDefault<TodoItem>("todos"));
+
+builder.Services.AddConsoleScopeLogging(DevInstance.LogScope.LogLevel.INFO, new DefaultFormattersOptions());
+
 builder.Services.AddBlazorServices();
 ```
+
+**Logging is required.** `ServiceExecutionHostComponent` and the offline stack inject `IScopeManager`, so register a LogScope provider in both projects. `AddConsoleScopeLogging` comes from the `DevInstance.LogScope.NET` package (`using DevInstance.LogScope.Extensions;` and `using DevInstance.LogScope.Formatters;`).
+
+**Register the factory as `IHttpApiContextFactory`.** The offline stack looks up the interface; if only the concrete class is registered, refresh and sync never reach the server and nothing throws.
 
 ### 2. Create a Service
 
@@ -318,12 +328,12 @@ The HTTP layer provides a fluent API for building and executing HTTP requests.
 // In Program.cs
 builder.Services.AddScoped(sp =>
 {
-    var factory = sp.GetRequiredService<HttpApiContextFactory>();
+    var factory = sp.GetRequiredService<IHttpApiContextFactory>();
     return factory.Create<TodoItem>("MyAppClient", "api/todos");
 });
 
 // Or with default configuration
-builder.Services.AddScoped<HttpApiContextFactory>(sp =>
+builder.Services.AddScoped<IHttpApiContextFactory>(sp =>
 {
     var httpFactory = sp.GetRequiredService<IHttpClientFactory>();
     return new HttpApiContextFactory(httpFactory, "MyAppClient", "api");
@@ -420,7 +430,11 @@ public class TodoService : ITodoService
 }
 ```
 
+A successful response without a body (such as 204 No Content) returns `default`: `null` for a model, `false` for `bool`.
+
 ### URL Building
+
+Since 10.8.0, path segments (`Path` and the ids passed to `Get`, `Put` and `Delete`), parameter names and parameter values are URL-encoded for you. Pass plain values; calling `Uri.EscapeDataString` yourself encodes them twice. `Path("a/b")` is a single segment (`a%2Fb`), so use `Path("a").Path("b")`. The URL given to `Create`, `CreateDefault` and `Url` is used as it is: encode any values you put into that string. See [Upgrading to 10.8](upgrading-to-10.8.md).
 
 #### Using ApiUrlBuilder
 
@@ -470,7 +484,7 @@ var result = await Api
     .Top(10)
     .Page(0)
     .Search("meeting")
-    .Sort("createdAt", ascending: false)
+    .Sort("createdAt", isAsc: false)
     .ExecuteAsync<TodoItemList>();
 ```
 
@@ -504,7 +518,7 @@ var query = new TodoQueryModel
 };
 
 var result = await Api.Get().Query(query).ExecuteAsync<TodoItemList>();
-// URL: api/todos?top=10&page=0&search=meeting&include=subtasks,comments
+// URL: api/todos?Top=10&Page=0&Search=meeting&Include=subtasks%2Ccomments
 ```
 
 ---
@@ -749,7 +763,7 @@ A `CacheableSource` list endpoint returns a **bare** `IModelList<T>` (only `item
 ### 1. Register the Offline Stack
 
 ```csharp
-// Program.cs (WASM)
+// Program.cs (WASM). Needs IHttpApiContextFactory and logging registered, see Installation & Setup
 builder.Services.AddBlazorOffline(opts =>
 {
     opts.DatabaseName = "myapp";
@@ -1004,7 +1018,7 @@ Use `ServiceResultValidation` to display errors in forms:
 
 ```razor
 <EditForm Model="@newTodo" OnValidSubmit="@AddTodo">
-    <ServiceResultValidationEx @ref="validator" CssProvider="new BootstrapFieldCssClassProvider()" />
+    <ServiceResultValidationEx @ref="validator" CssProviderType="BootstrapFieldCssClassProvider" />
 
     <InputText @bind-Value="newTodo.Title" class="form-control" />
     <BoostrapValidationMessage For="@(() => newTodo.Title)" />
@@ -1150,7 +1164,7 @@ public class TodoService : ITodoService
 
 <EditForm Model="@newTodo" OnValidSubmit="@AddTodo">
     <ServiceResultValidationEx @ref="validator"
-        CssProvider="new BootstrapFieldCssClassProvider()" />
+        CssProviderType="BootstrapFieldCssClassProvider" />
 
     <div class="input-group mb-3">
         <InputText @bind-Value="newTodo.Title"
@@ -1197,7 +1211,7 @@ else if (todos?.Items != null)
         }
     </ul>
 
-    <DataPager PagesCount="@todos.TotalPages"
+    <DataPager PagesCount="@todos.PagesCount"
                SelectedPage="@currentPage"
                OnPageChanged="@ChangePage"
                InProgress="@InProgress" />

@@ -190,29 +190,40 @@ internal class HttpApiContext<K, T> : IApiContext<K, T>
             {
                 var result = await Http.GetAsync(url);
                 await HandleResponseAsync(result);
-                return await result.Content.ReadFromJsonAsync<O>();
+                return await ReadResultAsync<O>(result.Content);
             }
             case ApiMethod.Post:
             {
                 var result = await Http.PostAsJsonAsync(url, copyPaylod);
                 await HandleResponseAsync(result);
-                return await result.Content.ReadFromJsonAsync<O>();
+                return await ReadResultAsync<O>(result.Content);
             }
             case ApiMethod.Put:
             {
                 var result = await Http.PutAsJsonAsync(url, copyPaylod);
                 await HandleResponseAsync(result);
-                return await result.Content.ReadFromJsonAsync<O>();
+                return await ReadResultAsync<O>(result.Content);
             }
             case ApiMethod.Delete:
             {
                 var result = await Http.DeleteAsync(url);
                 await HandleResponseAsync(result);
-                return await result.Content.ReadFromJsonAsync<O>();
+                return await ReadResultAsync<O>(result.Content);
             }
             default:
                 return default;
         }
+    }
+
+    // A successful response without a body (e.g. 204 No Content) has no result; it is not an error.
+    private static async Task<O?> ReadResultAsync<O>(HttpContent content)
+    {
+        await content.LoadIntoBufferAsync();
+        if (content.Headers.ContentLength == 0)
+        {
+            return default;
+        }
+        return await content.ReadFromJsonAsync<O>();
     }
 
     private async Task HandleResponseAsync(HttpResponseMessage? message)

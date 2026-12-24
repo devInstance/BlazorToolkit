@@ -1,4 +1,4 @@
-<!-- BEGIN DevInstance.BlazorToolkit (10.7.x) agent instructions
+<!-- BEGIN DevInstance.BlazorToolkit (10.8.x) agent instructions
      Copy everything from this line to the END marker into the consuming app's AGENTS.md or CLAUDE.md.
      When updating, replace the whole block. Source: https://github.com/devInstance/BlazorToolkit/blob/master/docs/agent-instructions.md -->
 
@@ -63,7 +63,7 @@ public class TodoService(IApiContext<TodoItem> api) : ITodoService
         {
             var request = api.Get().Top(top).Page(page).Sort("title", true); // ?top=&page=&sortBy=&asc=
             if (!string.IsNullOrEmpty(search))
-                request = request.Search(Uri.EscapeDataString(search));
+                request = request.Search(search);
             return await request.ExecuteAsync<TodoList>();
         });
 
@@ -81,8 +81,8 @@ public class TodoService(IApiContext<TodoItem> api) : ITodoService
 }
 ```
 
-- `ExecuteAsync()` reads the response as `T`, `ExecuteAsync<O>()` as `O`. **Every endpoint, including PUT and DELETE, must return a JSON body of that type**: an empty response (204) is reported as a failure.
-- Path segments and query values are **not** URL-encoded. Apply `Uri.EscapeDataString` to free text, including string properties passed through `.Query(model)`.
+- `ExecuteAsync()` reads the response as `T`, `ExecuteAsync<O>()` as `O`. A successful response without a body (204) gives `default`, so `ExecuteAsync<bool>()` gives `false`. Any other body must be JSON of that type.
+- `Path`, ids in `Get`/`Put`/`Delete`, and parameter names and values are URL-encoded for you (since 10.8.0). Pass plain values: calling `Uri.EscapeDataString` encodes them twice. `Path("a/b")` is one segment; use `Path("a").Path("b")`. URLs passed to `Create`, `CreateDefault` and `Url` are **not** encoded.
 - Add other parameters with `.Path("x")`, `.Parameter("name", value)`, or `.Query(model)`. `.Query` skips nulls and empty strings, comma-joins arrays, and uses property names as they are unless marked `[QueryName("x")]` (`DevInstance.WebServiceToolkit.Http.Query`). Adding the same parameter twice throws.
 - Start every request with `Get`/`Post`/`Put`/`Delete`. A context holds one request at a time, so don't run parallel requests on the same instance.
 - `.Fragment()` is not implemented and throws.

@@ -54,6 +54,8 @@ To use `HDataGrid` / `HSearchBar`, the host page also needs Bootstrap 5.3 CSS **
 @using DevInstance.BlazorToolkit.Components.Search
 ```
 
+> **Upgrading to 10.8:** URLs are now encoded by the library, so remove your own `Uri.EscapeDataString` calls from values passed to it. See [Upgrading to 10.8](docs/upgrading-to-10.8.md).
+
 > **Upgrading from 10.5.x or earlier:** as of 10.6.0 the UI components moved out of `DevInstance.BlazorToolkit` into `DevInstance.BlazorToolkit.Components` (same namespace, `DevInstance.BlazorToolkit.Components`). Add the new package if you use any of them. `ServiceExecutionHostComponent` stays in the core package. See [docs/USAGE.md](docs/USAGE.md#ui-components) (or [online](https://devinstance.net/engineering/blazortoolkit#ui-components)).
 
 ## Examples

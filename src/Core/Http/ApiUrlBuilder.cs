@@ -7,7 +7,9 @@ namespace DevInstance.BlazorToolkit.Http;
 
 /// <summary>
 /// The ApiUrlBuilder class is used to construct URLs for API endpoints.
-/// It allows adding path segments and query parameters to the URL.
+/// It allows adding path segments and query parameters to the URL. Path segments, parameter names and
+/// parameter values are URL-encoded; the base path passed to <see cref="Create"/> is used as it is.
+/// Pass plain values: encoding them yourself encodes them twice.
 /// <code>
 /// var url = ApiUrlBuilder.Create("api/companies").Path(id).Path("employees").Query("firstname", "John");
 /// Console.Write(url);
@@ -99,7 +101,7 @@ public class ApiUrlBuilder
 
         foreach (var item in _path)
         {
-            result.Append("/").Append(item);
+            result.Append("/").Append(Uri.EscapeDataString(item));
         }
 
         bool hasQuery = false;
@@ -113,7 +115,9 @@ public class ApiUrlBuilder
             {
                 result.Append("?");
             }
-            result.Append(pair.Key).Append("=").Append(pair.Value);
+            result.Append(Uri.EscapeDataString(pair.Key))
+                .Append("=")
+                .Append(Uri.EscapeDataString(pair.Value.ToString() ?? string.Empty));
 
             hasQuery = true;
         }
